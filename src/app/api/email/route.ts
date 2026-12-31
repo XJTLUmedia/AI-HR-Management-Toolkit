@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { smtpConnection } from "@/lib/security/smtp";
+import { escapeEmailHtml as esc } from "@/lib/security/email-html";
 
 export const maxDuration = 30;
 
@@ -38,10 +40,10 @@ function buildSummaryHtml(
     const experience = s.experience as Array<{ company: string; title: string }> | undefined;
 
     html += `<div style="margin:16px 0;padding:12px;border:1px solid #e5e7eb;border-radius:8px;">
-<h3 style="margin:0 0 8px;">${contact?.name ?? r.fileName}</h3>
-<p style="color:#6b7280;margin:4px 0;">${[contact?.email, contact?.phone, contact?.location].filter(Boolean).join(" · ")}</p>
-<p><strong>Skills (${skills?.length ?? 0}):</strong> ${skills?.slice(0, 10).map((sk) => sk.name).join(", ") ?? "N/A"}</p>
-<p><strong>Experience (${experience?.length ?? 0}):</strong> ${experience?.slice(0, 3).map((e) => `${e.title} @ ${e.company}`).join("; ") ?? "N/A"}</p>
+<h3 style="margin:0 0 8px;">${esc(contact?.name ?? r.fileName)}</h3>
+<p style="color:#6b7280;margin:4px 0;">${esc([contact?.email, contact?.phone, contact?.location].filter(Boolean).join(" · "))}</p>
+<p><strong>Skills (${skills?.length ?? 0}):</strong> ${esc(skills?.slice(0, 10).map((sk) => sk.name).join(", ") ?? "N/A")}</p>
+<p><strong>Experience (${experience?.length ?? 0}):</strong> ${esc(experience?.slice(0, 3).map((e) => `${e.title} @ ${e.company}`).join("; ") ?? "N/A")}</p>
 </div>`;
   }
 
@@ -66,9 +68,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const transporter = nodemailer.createTransport({
-      host: body.smtp.host,
-      port: body.smtp.port || 587,
-      secure: body.smtp.secure ?? false,
+      ...await smtpConnection(body.smtp.host, body.smtp.port || 587, body.smtp.secure),
       auth: {
         user: body.smtp.user,
         pass: body.smtp.pass,

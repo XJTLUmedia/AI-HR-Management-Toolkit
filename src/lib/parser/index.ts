@@ -14,7 +14,13 @@ export async function parseResume(
     return parseUrl(content);
   }
 
+  // Match the web uploader's 10 MiB limit on the MCP/file parser path too.
+  const maxBytes = 10 * 1024 * 1024;
+  if (content.length > Math.ceil(maxBytes / 3) * 4) {
+    throw new Error("Resume file must be under 10 MB.");
+  }
   const buffer = Buffer.from(content, "base64");
+  if (buffer.length > maxBytes) throw new Error("Resume file must be under 10 MB.");
 
   switch (fileType) {
     case "pdf":

@@ -1,25 +1,8 @@
 import * as cheerio from "cheerio";
+import { fetchPublicHtml } from "../security/public-url";
 
 export async function parseUrl(url: string): Promise<{ text: string }> {
-  const validUrl = new URL(url); // throws if invalid
-  if (!["http:", "https:"].includes(validUrl.protocol)) {
-    throw new Error("Only HTTP/HTTPS URLs are supported");
-  }
-
-  const response = await fetch(url, {
-    headers: {
-      "User-Agent":
-        "Mozilla/5.0 (compatible; ResumeParser/1.0)",
-      Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-    },
-    signal: AbortSignal.timeout(15000),
-  });
-
-  if (!response.ok) {
-    throw new Error(`Failed to fetch URL: ${response.status} ${response.statusText}`);
-  }
-
-  const html = await response.text();
+  const { html, url: validUrl } = await fetchPublicHtml(url);
   const $ = cheerio.load(html);
 
   // Remove non-content elements
@@ -28,7 +11,7 @@ export async function parseUrl(url: string): Promise<{ text: string }> {
   $(".sidebar, .nav, .footer, .header, .menu, .ad, .advertisement").remove();
 
   let text: string;
-  const isLinkedIn = validUrl.hostname.includes("linkedin.com");
+  const isLinkedIn = validUrl.hostname === "linkedin.com" || validUrl.hostname.endsWith(".linkedin.com");
 
   if (isLinkedIn) {
     text = extractLinkedInProfile($);

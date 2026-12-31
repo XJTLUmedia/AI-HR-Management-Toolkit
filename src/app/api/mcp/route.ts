@@ -1,4 +1,4 @@
-import { createResumeParserMcpServer } from "@/lib/mcp-server";
+import { createResumeParserMcpServer, MCP_VERSION, MCP_TOOL_COUNT } from "@/lib/mcp-server";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 
 async function handleMcpRequest(req: Request): Promise<Response> {
@@ -34,10 +34,10 @@ export async function GET(req: Request) {
     return new Response(
       JSON.stringify({
         name: "ai-hr-management-toolkit",
-        version: "3.1.1",
+        version: MCP_VERSION,
         protocol: "MCP (Model Context Protocol)",
         transport: "Streamable HTTP",
-        tools: 21,
+        tools: MCP_TOOL_COUNT,
         description:
           "AI HR Management Toolkit MCP server. Connect via an MCP client (Claude Desktop, Cursor, VS Code Copilot) or use: npx @modelcontextprotocol/inspector https://ai-hr-management-toolkit.vercel.app/api/mcp",
       }),

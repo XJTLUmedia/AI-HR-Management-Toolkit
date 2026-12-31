@@ -1,3 +1,4 @@
+import packageInfo from "../../package.json";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import {
   ListToolsRequestSchema,
@@ -247,9 +248,12 @@ const allTools = [
   sendEmailTool,
 ];
 
+export const MCP_VERSION = packageInfo.version;
+export const MCP_TOOL_COUNT = allTools.length;
+
 export function createResumeParserMcpServer(): Server {
   const server = new Server(
-    { name: "ai-hr-management-toolkit", version: "3.1.1" },
+    { name: "ai-hr-management-toolkit", version: MCP_VERSION },
     { capabilities: { tools: {}, resources: {}, prompts: {} } }
   );
 

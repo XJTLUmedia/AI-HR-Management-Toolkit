@@ -1,6 +1,6 @@
 # AI HR Management Toolkit
 
-> AI-powered resume parser & full Applicant Tracking System with **21 MCP tools**. Parse PDFs, extract skills, detect patterns, score candidates, and manage a complete hiring pipeline — all from your AI assistant, no manual work required.
+> AI-powered resume parser & full Applicant Tracking System with **22 MCP tools**. Parse PDFs, extract skills, detect patterns, score candidates, and manage a complete hiring pipeline — with your AI assistant. Keep human review for all hiring decisions.
 
 <img width="1889" height="781" alt="image" src="https://github.com/user-attachments/assets/572b4dd8-8fd4-469c-b71d-a4f513c4b466" />
 <img width="1896" height="635" alt="image" src="https://github.com/user-attachments/assets/aa0fc7c1-6373-4a48-9faf-3b15c42871f1" />
@@ -21,14 +21,14 @@
 
 You have 50 resumes to screen. Your AI assistant can reason about candidates — but it cannot open PDFs, extract structured data, or track pipeline stages. This toolkit bridges that gap.
 
-**Give your AI assistant 21 tools** covering the entire hiring workflow:
+**Give your AI assistant 22 tools** covering the entire hiring workflow:
 
 - Parse PDFs, DOCX, TXT, Markdown, and URLs into structured JSON
 - Extract skills, experience, keywords, and entities algorithmically
 - Score and rank candidates against job descriptions
 - Run a full ATS: jobs, candidates, interviews, offers, notes, and analytics
 
-**20 of 21 tools are 100% algorithmic** — no LLM calls, no API keys required. The AI calls tools, interprets the results, and delivers analysis. You just ask questions.
+Many tools run local algorithmic analysis without AI-provider credentials. URL imports fetch external pages, email requires approved SMTP configuration, and optional AI features may transmit resume content to the configured provider.
 
 ---
 
@@ -146,7 +146,7 @@ Web UI at `http://localhost:3000`. MCP endpoint at `http://localhost:3000/api/mc
 
 ---
 
-## All 21 MCP Tools
+## All 22 MCP Tools
 
 All tools return structured JSON with `next_steps` hints so the AI knows what to call next.
 
@@ -364,6 +364,14 @@ curl -X POST http://localhost:3000/api/export \
 
 ---
 
+## Security and data-handling notes
+
+- Treat a resume as sensitive personal data; use synthetic data on public demos. Do not use this toolkit as an automated hiring decision-maker. Human reviewers must verify extracted information and make decisions independently.
+- Resume file parsing enforces a 10 MiB per-file limit on both the web and MCP paths.
+- URL import accepts public HTTP(S) HTML/text only, without credentials or custom ports. Public IPv4 DNS is resolved and pinned; redirects are revalidated. The import rejects private/reserved destinations, caps the body at 2 MB and uses a 15-second overall deadline. IPv6-only URLs are intentionally unsupported.
+- Email is off unless the deployment operator sets `HR_SMTP_ALLOWED_HOSTS` to a comma-separated list of exact trusted SMTP server hostnames. Only TLS port 465 or STARTTLS port 587 is allowed, with certificate validation. Example: `HR_SMTP_ALLOWED_HOSTS=smtp.example.org` (replace with a server you control or trust). Never use another person's SMTP credentials.
+- ATS browser state uses localStorage; it is not encrypted multi-user storage. No regulatory compliance certification is implied. Do not expose sensitive resume processing publicly without authentication, authorization, retention controls, and a separate security review.
+
 ## Development
 
 ```bash
@@ -407,7 +415,7 @@ src/
 │   └── ats/                  # ATS-specific views (Kanban, Dashboard, Scheduler…)
 └── lib/
     ├── ai-model.ts           # Multi-provider model config (no env fallback)
-    ├── mcp-server.ts         # MCP server — registers all 21 tools
+    ├── mcp-server.ts         # MCP server — registers all 22 tools
     ├── schemas/
     │   ├── resume.ts         # Zod v4 ResumeSchema
     │   └── criteria.ts       # Assessment criteria schema

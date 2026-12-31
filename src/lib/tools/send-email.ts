@@ -1,4 +1,6 @@
 import nodemailer from "nodemailer";
+import { smtpConnection } from "@/lib/security/smtp";
+import { escapeEmailHtml as esc } from "@/lib/security/email-html";
 
 export const sendEmailTool = {
   name: "send_email",
@@ -49,9 +51,7 @@ export const sendEmailTool = {
 
     try {
       const transporter = nodemailer.createTransport({
-        host: args.smtpHost,
-        port: args.smtpPort || 587,
-        secure: args.smtpSecure ?? false,
+        ...await smtpConnection(args.smtpHost, args.smtpPort || 587, args.smtpSecure),
         auth: { user: args.smtpUser, pass: args.smtpPass },
       });
 
@@ -63,10 +63,10 @@ export const sendEmailTool = {
         const experience = r.structured.experience as Array<{ company: string; title: string }> | undefined;
 
         html += `<div style="margin:12px 0;padding:10px;border:1px solid #ddd;border-radius:6px;">
-<h3>${contact?.name ?? r.fileName}</h3>
-<p>${[contact?.email, contact?.phone, contact?.location].filter(Boolean).join(" · ")}</p>
-<p><b>Skills (${skills?.length ?? 0}):</b> ${skills?.slice(0, 10).map((s) => s.name).join(", ") ?? "N/A"}</p>
-<p><b>Experience (${experience?.length ?? 0}):</b> ${experience?.slice(0, 3).map((e) => `${e.title} @ ${e.company}`).join("; ") ?? "N/A"}</p>
+<h3>${esc(contact?.name ?? r.fileName)}</h3>
+<p>${esc([contact?.email, contact?.phone, contact?.location].filter(Boolean).join(" · "))}</p>
+<p><b>Skills (${skills?.length ?? 0}):</b> ${esc(skills?.slice(0, 10).map((s) => s.name).join(", ") ?? "N/A")}</p>
+<p><b>Experience (${experience?.length ?? 0}):</b> ${esc(experience?.slice(0, 3).map((e) => `${e.title} @ ${e.company}`).join("; ") ?? "N/A")}</p>
 </div>`;
       }
 
